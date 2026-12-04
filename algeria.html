@@ -77,7 +77,7 @@
       max-width: 32ch;
       text-wrap: balance;
     }
-    .deck { margin: 14px 0 0; max-width: 64ch; color: var(--ink-2); font-size: 17px; }
+    .deck { margin: 10px 0 0; max-width: 56ch; color: var(--ink-2); font-size: 17px; }
 
     /* ---------- toolbar ---------- */
     .toolbar {
@@ -112,30 +112,30 @@
     .range output { color: var(--ink); font-weight: 700; }
     kbd { font: 700 13px var(--sans); border: 1px solid var(--rule); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--panel); }
 
-    .status { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 0; padding: 8px clamp(16px, 3vw, 36px) 14px; font-size: 14px; color: var(--ink-2); }
+    .status { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; padding: 4px clamp(16px, 3vw, 36px) 12px; font-size: 13px; color: var(--ink-2); }
     .status b { font-weight: 700; color: var(--ink); }
 
     /* ---------- dashboard grid (three tiers) ---------- */
     .dash { display: grid; gap: 14px; padding: 0 clamp(12px, 2vw, 24px) 18px; }
     [data-tier="wide"] .dash {
       grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      grid-template-areas: "map scatter" "map pie" "dots bars" "dots timeline";
+      grid-template-areas: "map scatter" "map dorling" "dots heat" "pie bars";
     }
     [data-tier="medium"] .dash {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      grid-template-areas: "map map" "scatter pie" "bars bars" "dots timeline";
+      grid-template-areas: "map map" "dorling scatter" "heat dots" "pie bars";
       align-items: start;
     }
     [data-tier="compact"] .dash {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: "map" "bars" "scatter" "timeline";
+      grid-template-areas: "map" "dorling" "bars" "scatter";
     }
-    [data-tier="compact"] #p-pie, [data-tier="compact"] #p-dots { display: none; }
-    .no-series #p-timeline { display: none; }
-    [data-tier="wide"] .no-series .dash { grid-template-areas: "map scatter" "map pie" "dots bars" "dots bars"; }
-    [data-tier="medium"] .no-series .dash { grid-template-areas: "map map" "scatter pie" "bars bars" "dots dots"; }
-    #p-map { grid-area: map; } #p-scatter { grid-area: scatter; } #p-pie { grid-area: pie; }
-    #p-bars { grid-area: bars; } #p-dots { grid-area: dots; } #p-timeline { grid-area: timeline; }
+    [data-tier="compact"] #p-pie, [data-tier="compact"] #p-dots, [data-tier="compact"] #p-heat { display: none; }
+    .no-series #p-heat { display: none; }
+    [data-tier="wide"] .no-series .dash { grid-template-areas: "map scatter" "map dorling" "dots pie" "dots bars"; }
+    [data-tier="medium"] .no-series .dash { grid-template-areas: "map map" "dorling scatter" "dots pie" "bars bars"; }
+    #p-map { grid-area: map; } #p-scatter { grid-area: scatter; } #p-pie { grid-area: pie; } #p-dorling { grid-area: dorling; }
+    #p-bars { grid-area: bars; } #p-dots { grid-area: dots; } #p-heat { grid-area: heat; }
 
     .panel { background: var(--panel); border-radius: 10px; padding: 16px 18px 14px; min-width: 0; }
     .panel-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 16px; margin-bottom: 8px; }
@@ -202,6 +202,47 @@
     .slice.other { cursor: default; }
     .pie-leader { fill: none; stroke: var(--ink-2); stroke-width: 1; }
 
+    /* ---------- time control, tour ---------- */
+    .timebar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 22px; align-items: center;
+      margin: 0 clamp(12px, 2vw, 24px) 14px; background: var(--panel); border-radius: 10px; padding: 14px 18px; }
+    .no-series .timebar { display: none; }
+    .tb-buttons { display: grid; gap: 8px; }
+    .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+    .btn.is-current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 700; }
+    .tb-readout { margin: 2px 0 0; font-size: 16px; font-weight: 700; min-height: 1.5em; }
+    .tb-title { margin: 0 0 4px; font-size: 14px; color: var(--ink-2); }
+    .mbar { fill: var(--ink-2); fill-opacity: 0.5; cursor: pointer; }
+    .mbar:hover { fill-opacity: 0.8; }
+    .mbar.is-current { fill: var(--accent); fill-opacity: 1; }
+    .mval { font: 400 13px var(--sans); fill: var(--ink-2); pointer-events: none; }
+    .mlab { font: 400 var(--label-px) var(--sans); fill: var(--ink-2); pointer-events: none; }
+    .mlab.is-current { fill: var(--ink); font-weight: 700; }
+    .tour { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px 14px; border-radius: 8px; border-left: 5px solid var(--accent); background: var(--ground); }
+    .tour[hidden] { display: none; }
+    .tour p { margin: 0; font-size: 17px; max-width: 90ch; }
+    .tour-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .tour-nav span { margin-right: auto; font-size: 14px; color: var(--ink-2); font-weight: 700; }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+
+    /* heat map, cartogram */
+    .colhit { fill: transparent; cursor: pointer; }
+    .colhead { font: 400 var(--label-px) var(--sans); fill: var(--ink-2); pointer-events: none; }
+    .cell { stroke: none; cursor: pointer; }
+    .cell.nodata { fill: var(--grid); }
+    .cval { text-anchor: middle; font-family: var(--sans); pointer-events: none; }
+    .cursor { fill: none; stroke: var(--sel); stroke-width: 2.5; pointer-events: none; }
+    .rowline { fill: none; pointer-events: none; }
+    .rowline.is-selected { stroke: var(--sel); stroke-width: 2.5; }
+    .rowline.is-hover { stroke: var(--sel); stroke-width: 1.2; }
+    .hrow .hit { fill: transparent; }
+    .dc { stroke: var(--panel); stroke-width: 1.5; fill-opacity: 0.9; }
+    .dc.nodata { fill: none; stroke: var(--ink-2); stroke-dasharray: 3 3; }
+    .dlabel { font: 700 var(--label-px) var(--sans); pointer-events: none; text-anchor: middle; }
+    .dlabel.out { display: none; fill: var(--ink); paint-order: stroke; stroke: var(--halo); stroke-width: 4px; stroke-linejoin: round; }
+    .dlabel.out.is-selected, .dlabel.out.is-hover { display: block; }
+    .panel-tools { flex-basis: 100%; margin-top: 8px; }
+    .panel-tools .seg label { min-height: 36px; font-size: 15px; }
+
     /* ---------- tooltip ---------- */
     #tip { position: fixed; z-index: 60; pointer-events: none; opacity: 0; transition: opacity 100ms; max-width: 260px;
       background: var(--ink); color: var(--panel); padding: 8px 11px; border-radius: 6px; font-size: 15px; line-height: 1.35; }
@@ -221,6 +262,7 @@
     footer { padding: 0 clamp(16px, 3vw, 36px) 28px; color: var(--ink-2); font-size: 14px; max-width: 120ch; }
     footer p { margin: 4px 0; }
 
+    @media (max-width: 700px) { .timebar { grid-template-columns: 1fr; } .tb-buttons { grid-auto-flow: column; justify-content: start; } }
     @media (pointer: coarse) {
       select, .seg label, .btn { min-height: 44px; }
       .lens-box .check { min-height: 44px; }
@@ -236,12 +278,12 @@
 
   <header class="masthead">
     <h1>Algerian wilayas: population and unemployment</h1>
-    <p class="deck">The starter dataset extended with six new wilayas. Select a wilaya in the map or a chart and every view follows.</p>
+    <p class="deck">The starter dataset plus six new wilayas. Click anything: every view follows.</p>
   </header>
 
   <section class="toolbar" aria-label="Controls">
     <div class="ctl">
-      <label for="metricSelect">Indicator for the bar chart and ranking</label>
+      <label for="metricSelect">Indicator</label>
       <select id="metricSelect">
         <option value="count">Population (millions)</option>
         <option value="rate">Unemployment rate (%)</option>
@@ -249,7 +291,7 @@
     </div>
 
     <fieldset class="ctl">
-      <legend>Colour the map by</legend>
+      <legend>Colour by</legend>
       <div class="seg" role="radiogroup">
         <input type="radio" name="colorMode" id="cm-name" value="name" checked><label for="cm-name">Wilaya</label>
         <input type="radio" name="colorMode" id="cm-rate" value="rate"><label for="cm-rate">Unemployment rate</label>
@@ -278,12 +320,34 @@
 
   <p class="status" id="status" aria-label="Measured screen properties"></p>
 
+  <section class="timebar" id="timebar" aria-label="Time control">
+    <div class="tb-buttons">
+      <button class="btn primary" id="playBtn" type="button" aria-pressed="false">Play 2020</button>
+      <button class="btn" id="avgBtn" type="button" data-col="-1">Average</button>
+      <button class="btn" id="tourBtn" type="button">Guided tour</button>
+    </div>
+    <div>
+      <p class="tb-title">Median state unemployment rate by month. Click a month.</p>
+      <div class="chart" id="monthBars"></div>
+      <p class="tb-readout" id="timeReadout" aria-live="polite"></p>
+    </div>
+    <div class="tour" id="tourBox" hidden>
+      <p id="tourText"></p>
+      <div class="tour-nav">
+        <span id="tourStep"></span>
+        <button class="btn" id="tourBack" type="button">Back</button>
+        <button class="btn primary" id="tourNext" type="button">Next</button>
+        <button class="btn" id="tourClose" type="button">Close</button>
+      </div>
+    </div>
+  </section>
+
   <main class="dash" id="dash">
     <section class="panel panel-map" id="p-map" aria-labelledby="h-map">
       <div class="panel-head">
         <h2 id="h-map">Population and unemployment by wilaya</h2>
         <span class="sel-msg" aria-live="polite"></span>
-        <p class="hint">Circle area shows the quantity; colour shows the wilaya (hue = zone) or the unemployment rate. Click a circle to select it. The lens follows the pointer; hold <kbd>Shift</kbd> to freeze it, press <kbd>F</kbd> to switch it off.</p>
+        <p class="hint">Circle area is the quantity. Colour: wilaya or rate. Hold <kbd>Shift</kbd> to freeze the lens.</p>
       </div>
       <div class="map-wrap">
         <div id="viewDiv"></div>
@@ -315,7 +379,7 @@
       <div class="panel-head">
         <h2 id="h-bars">Bar chart</h2>
         <span class="sel-msg"></span>
-        <p class="hint">Bars start at zero because their length is the value. Switch the indicator in the toolbar.</p>
+        <p class="hint">Bars start at zero.</p>
       </div>
       <div class="chart" id="bars"></div>
     </section>
@@ -324,18 +388,31 @@
       <div class="panel-head">
         <h2 id="h-dots">Ranking</h2>
         <span class="sel-msg"></span>
-        <p class="hint">Sorted by the chosen indicator. The dashed line marks the median.</p>
+        <p class="hint">Sorted. Dashed line: median.</p>
       </div>
       <div class="chart" id="dots"></div>
     </section>
 
-    <section class="panel" id="p-timeline" aria-labelledby="h-timeline">
+    <section class="panel" id="p-dorling" aria-labelledby="h-dorling">
       <div class="panel-head">
-        <h2 id="h-timeline">Unemployment month by month</h2>
+        <h2 id="h-dorling">Cartogram</h2>
         <span class="sel-msg"></span>
-        <p class="hint">Every state in grey, the selected one in colour. Shaded: national lockdown, 25 March to 31 May 2020.</p>
+        <p class="hint">Same circles as the map, pushed apart so none hides another.</p>
+        <div class="panel-tools"><div class="seg" role="radiogroup" aria-label="Circle positions">
+          <input type="radio" name="dorMode" id="dm-c" value="cartogram" checked><label for="dm-c">Cartogram</label>
+          <input type="radio" name="dorMode" id="dm-g" value="geography"><label for="dm-g">Geography</label>
+        </div></div>
       </div>
-      <div class="chart" id="timeline"></div>
+      <div class="chart" id="dorling"></div>
+    </section>
+
+    <section class="panel" id="p-heat" aria-labelledby="h-heat">
+      <div class="panel-head">
+        <h2 id="h-heat">Every state, every month</h2>
+        <span class="sel-msg"></span>
+        <p class="hint">Rows ordered by similarity. Click a cell to show that month. Grey: not reported.</p>
+      </div>
+      <div class="chart" id="heat"></div>
     </section>
   </main>
 
@@ -395,7 +472,8 @@
       text: {
         entity: "wilaya", entities: "wilayas", groupLabel: "Zone",
         countName: "Population", countUnit: "millions", countShort: "M", countVerb: "inhabitants",
-        rateName: "Unemployment rate", rateVerb: "unemployed"
+        rateName: "Unemployment rate", rateVerb: "unemployed",
+        mapTitle: "Population and unemployment by wilaya"
       },
       groupHues: { Tell: "#009E73", Highlands: "#E69F00", Sahara: "#D55E00" },
       pieMax: 7, hasSeries: false, defaultMetric: "count",
@@ -406,10 +484,20 @@
 
     // Field names differ between the two datasets, so the code reads them through accessors.
     const F = CONFIG.fields;
+    let period = null;            // null = mean of January to October, 0..9 = one month (time extension)
+    const MONTH_FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October"];
+    const MONTH_ABBR = MONTH_FULL.map(m => m.slice(0, 3));
     const N = d => d[F.name];     // unit name
     const G = d => d[F.group];    // group (region / zone)
-    const C = d => d[F.count];    // absolute quantity (employed people / population)
-    const R = d => d[F.rate];     // rate (unemployment, %)
+    const AVG_C = d => d[F.count];   // absolute quantity, averaged over the whole period
+    const AVG_R = d => d[F.rate];    // rate, averaged over the whole period
+    data.forEach(d => {              // d.byMonth[i] = {date, rate, count} or null when the month was not reported
+      d.byMonth = Array(10).fill(null);
+      (d.months || []).forEach(m => { d.byMonth[m.date.getUTCMonth()] = m; });
+    });
+    const C = d => period === null ? AVG_C(d) : (d.byMonth[period] ? d.byMonth[period].count : NaN);   // value shown now
+    const R = d => period === null ? AVG_R(d) : (d.byMonth[period] ? d.byMonth[period].rate : NaN);
+    const has = d => Number.isFinite(C(d)) && Number.isFinite(R(d));
     const T = CONFIG.text;
     const byName = new Map(data.map(d => [N(d), d]));
     const GROUPS = Object.keys(CONFIG.groupHues).filter(g => data.some(d => G(d) === g));   // display order
@@ -417,8 +505,8 @@
 
     // Number formats
     const fmtCountNum = v => v >= 10 ? d3.format(".0f")(v) : v >= 1 ? d3.format(".1f")(v) : d3.format(".2f")(v);
-    const fmtC = v => `${fmtCountNum(v)} ${T.countShort}`;
-    const fmtR = v => `${d3.format(".1f")(v)}%`;
+    const fmtC = v => Number.isFinite(v) ? `${fmtCountNum(v)} ${T.countShort}` : "no data";
+    const fmtR = v => Number.isFinite(v) ? `${d3.format(".1f")(v)}%` : "no data";
 
     const METRIC = {
       count: { get: C, name: T.countName, axis: `${T.countName} (${T.countUnit})`, fmt: fmtC, tick: fmtCountNum },
@@ -469,7 +557,12 @@
     measureEnv();
 
     // Circle area encodes the absolute quantity: sqrt scale, never below the perceptual minimum.
-    const maxCount = d3.max(data, C);
+    const monthVals = key => data.flatMap(d => (d.months || []).map(m => m[key]));
+    const monthMaxCount = d3.max(monthVals("count")) || 0, monthMaxRate = d3.max(monthVals("rate")) || 0;
+    const maxCount = Math.max(d3.max(data, AVG_C), monthMaxCount);          // circle scale is shared by every period
+    const domMax = kind => period === null ? d3.max(data, kind === "count" ? AVG_C : AVG_R) : (kind === "count" ? monthMaxCount : monthMaxRate);
+    const periodLabel = () => !CONFIG.hasSeries ? "" : period === null ? "Jan to Oct average" : `${MONTH_FULL[period]} 2020`;
+    const withP = t => periodLabel() ? `${t}, ${periodLabel()}` : t;
     const radius = d3.scaleSqrt().domain([0, maxCount]);
     function rOf(v) { radius.range([0, env.rMax]); return Math.max(env.rMin, radius(v)); }
 
@@ -485,7 +578,7 @@
       palette.clear();
       const groups = GROUPS;
       groups.forEach(g => {
-        const members = data.filter(d => G(d) === g).sort((a, b) => C(b) - C(a));
+        const members = data.filter(d => G(d) === g).sort((a, b) => AVG_C(b) - AVG_C(a));
         const base = d3.hcl(CONFIG.groupHues[g]);
         members.forEach((d, i) => {
           const t = members.length > 1 ? i / (members.length - 1) : 0.5;
@@ -498,11 +591,13 @@
     const groupColor = g => CONFIG.groupHues[g] ? d3.hcl(CONFIG.groupHues[g]).copy({ l: env.dark ? 70 : 52 }).formatHex() : OTHER_GREY();
 
     // Sequential scale for the rate (choropleth-compatible: intensive variable)
-    let seq;
+    let seq, seqHeat;                          // sqrt scales: most states sit low, a few spike very high
     function buildSeq() {
       const interp = env.dark ? d3.interpolateMagma : d3.interpolateYlOrRd;
-      const a = env.dark ? 0.22 : 0.2, b = env.dark ? 0.97 : 1;
-      seq = d3.scaleSequential(t => interp(a + (b - a) * t)).domain(d3.extent(data, R));
+      const lo = env.dark ? 0.22 : 0.2, hi = env.dark ? 0.97 : 1;
+      const make = max => d3.scaleSequentialSqrt(t => interp(lo + (hi - lo) * t)).domain([0, max]);
+      seq = make(domMax("rate"));              // map and cartogram: follows the current period
+      seqHeat = make(monthMaxRate || domMax("rate"));   // heat map: always the full monthly range
     }
     buildPalette(); buildSeq();
 
@@ -536,6 +631,11 @@
     const graphicByName = new Map();
     function symbolFor(d) {
       const name = N(d), sel = name === selected, hov = name === hovered, dim = selected !== null && !sel;
+      if (!has(d)) {                                           // not reported this month: small hollow marker
+        const ink0 = env.dark ? [255, 255, 255] : [26, 33, 69];
+        return new SimpleMarkerSymbol({ style: "circle", color: [128, 128, 128, 0.06], size: 2 * env.rMin * 0.75,
+          outline: { color: [...ink0, sel ? 1 : 0.5], width: sel ? 3 : 1 } });
+      }
       const fill = d3.rgb(colorMode === "rate" ? seq(R(d)) : color(name));
       const ink = env.dark ? [255, 255, 255] : [26, 33, 69];
       const edge = env.dark ? [255, 255, 255, 0.55] : [26, 33, 69, 0.5];
@@ -573,12 +673,14 @@
     }
 
     function selectionText() {
-      if (selected === null) return `Nothing selected. Click a ${T.entity}.`;
+      if (selected === null) return "";
       const d = byName.get(selected);
+      if (!has(d)) return `${selected}: no data reported for ${period === null ? "this period" : MONTH_FULL[period]}`;
       return `${selected}: ${fmtC(C(d))} ${T.countVerb}, ${fmtR(R(d))} ${T.rateVerb}`;
     }
 
     function updateSelection() {
+      el("h-map").textContent = withP(T.mapTitle);
       document.body.classList.toggle("has-selection", selected !== null);
 
       // B and C: charts (bars, dots, pie slices, scatter points, timeline lines, labels)
@@ -629,6 +731,11 @@
       }
       const d = byName.get(node.dataset.name);
       if (!d) return "";
+      if (node.dataset.month !== undefined) {                              // heat-map cell: one state, one month
+        const mi = +node.dataset.month, m = d.byMonth[mi];
+        return `<strong><i class="sw" style="background:${color(N(d))}"></i>${N(d)}</strong>${MONTH_FULL[mi]} 2020<br>` +
+               (m ? `${T.rateName}: ${fmtR(m.rate)}<br>${T.countName}: ${fmtC(m.count)}` : "No data reported");
+      }
       const grp = G(d) && G(d) !== "All" ? ` <span style="opacity:.8">${G(d)}</span>` : "";
       return `<strong><i class="sw" style="background:${color(N(d))}"></i>${N(d)}${grp}</strong>` +
              `${T.countName}: ${fmtC(C(d))}<br>${T.rateName}: ${fmtR(R(d))}`;
@@ -649,12 +756,17 @@
       } else { tip.style.opacity = 0; if (!(e.target.closest && e.target.closest("#viewDiv"))) setHover(null); }
     }, { passive: true });
     document.addEventListener("click", e => {
+      const col = e.target.closest && e.target.closest("[data-col]");
+      if (col) { stopPlay(); setPeriod(+col.dataset.col < 0 ? null : +col.dataset.col); return; }
       const node = e.target.closest && e.target.closest("[data-name]");
       if (!node || memberList(node)) return;
+      if (node.dataset.month !== undefined) { stopPlay(); setPeriod(+node.dataset.month); }   // heat-map cell also sets the month
       selectUnit(node.dataset.name, { zoom: true });                      // chart click -> map zooms (Task 5)
     });
     document.addEventListener("keydown", e => {
       if (e.key === "Escape" && selected) { selected = null; updateSelection(); return; }
+      const colNode = e.target.closest && e.target.closest("[data-col]");
+      if (colNode && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); colNode.dispatchEvent(new MouseEvent("click", { bubbles: true })); return; }
       const node = e.target.closest && e.target.closest("[data-name]");
       if (node && (e.key === "Enter" || e.key === " ") && !memberList(node)) {
         e.preventDefault(); selectUnit(node.dataset.name, { zoom: true });
@@ -694,7 +806,7 @@
     };
     const interactive = (sel, focusable = false) => sel
       .attr("data-name", d => N(d)).attr("tabindex", focusable ? 0 : null).attr("role", "button")
-      .attr("aria-label", d => `${N(d)}: ${fmtC(C(d))}, ${fmtR(R(d))}`);
+      .attr("aria-label", d => has(d) ? `${N(d)}: ${fmtC(C(d))}, ${fmtR(R(d))}` : `${N(d)}: no data`);
     const hostWidth = id => Math.max(260, Math.floor(el(id).clientWidth));
 
     // =========================================================
@@ -705,10 +817,11 @@
       const W = hostWidth("bars"), n = data.length;
       const groups = GROUPS;
       const gIdx = d => groups.indexOf(G(d));
-      const order = [...data].sort((a, b) => gIdx(a) - gIdx(b) || val(b) - val(a));
+      const ov = d => Number.isFinite(val(d)) ? val(d) : -1, vv = d => Number.isFinite(val(d)) ? val(d) : 0;
+      const order = [...data].sort((a, b) => gIdx(a) - gIdx(b) || ov(b) - ov(a));
       const longest = d3.max(order, d => textW(N(d), px));
       const horizontal = env.tier === "compact" || (W - 80) / n < 1.35 * px;
-      el("h-bars").textContent = `${m.name} by ${T.entity}` + (groups.length > 1 ? `, grouped by ${T.groupLabel.toLowerCase()}` : "");
+      el("h-bars").textContent = withP(`${m.name} by ${T.entity}`);
 
       let H, margin;
       if (horizontal) {
@@ -722,7 +835,7 @@
       const iw = W - margin.l - margin.r, ih = H - margin.t - margin.b;
       const { svg, animate } = prepSvg("bars", W, H, `${horizontal}|${W}|${H}`, `Bar chart of ${m.name} by ${T.entity}`);
       const g = layer(svg, "plot", `translate(${margin.l},${margin.t})`);
-      const max = d3.max(order, val) * 1.05;
+      const max = domMax(metric) * 1.05;
       let bars;
 
       if (!horizontal) {
@@ -738,7 +851,7 @@
         bars = layer(g, "bars").selectAll("rect").data(order, N).join(
           e => interactive(e.append("rect").attr("class", "mark").attr("rx", 2).attr("y", ih).attr("height", 0)));
         bars.attr("fill", d => color(N(d)));
-        tr(bars, animate).attr("x", d => x(N(d))).attr("width", x.bandwidth()).attr("y", d => y(val(d))).attr("height", d => ih - y(val(d)));
+        tr(bars, animate).attr("x", d => x(N(d))).attr("width", x.bandwidth()).attr("y", d => y(vv(d))).attr("height", d => ih - y(vv(d)));
       } else {
         const y = d3.scaleBand().domain(order.map(N)).range([0, ih]).padding(0.2);
         const x = d3.scaleLinear().domain([0, max]).nice().range([0, iw]);
@@ -751,10 +864,10 @@
         bars = layer(g, "bars").selectAll("rect").data(order, N).join(
           e => interactive(e.append("rect").attr("class", "mark").attr("rx", 2).attr("x", 0).attr("width", 0)));
         bars.attr("fill", d => color(N(d)));
-        tr(bars, animate).attr("y", d => y(N(d))).attr("height", y.bandwidth()).attr("width", d => x(val(d)));
+        tr(bars, animate).attr("y", d => y(N(d))).attr("height", y.bandwidth()).attr("width", d => x(vv(d)));
         const vals = layer(g, "vals").selectAll("text").data(order, N).join("text").attr("class", "lbl").attr("data-name", N).attr("dy", "0.35em");
         vals.text(d => m.fmt(val(d)));
-        tr(vals, animate).attr("x", d => x(val(d)) + 6).attr("y", d => y(N(d)) + y.bandwidth() / 2);
+        tr(vals, animate).attr("x", d => x(vv(d)) + 6).attr("y", d => y(N(d)) + y.bandwidth() / 2);
       }
     }
 
@@ -764,14 +877,15 @@
     function renderDots() {
       const m = METRIC[metric], val = m.get, px = env.labelPx, n = data.length;
       const W = hostWidth("dots");
-      const order = [...data].sort((a, b) => val(b) - val(a));
+      const ov = d => Number.isFinite(val(d)) ? val(d) : -1, vv = d => Number.isFinite(val(d)) ? val(d) : 0;
+      const order = [...data].sort((a, b) => ov(b) - ov(a));
       const rowH = Math.max(env.target, Math.round(px * 1.55));
       const margin = { t: 26, r: 66, b: 52, l: Math.ceil(d3.max(order, d => textW(N(d), px))) + 14 };
       const H = margin.t + margin.b + n * rowH, iw = W - margin.l - margin.r, ih = n * rowH;
-      el("h-dots").textContent = `Ranking by ${m.name.toLowerCase()}`;
+      el("h-dots").textContent = withP(`Ranking by ${m.name.toLowerCase()}`);
       const { svg, animate } = prepSvg("dots", W, H, `${W}|${H}`, `Ranking of ${T.entities} by ${m.name}`);
       const g = layer(svg, "plot", `translate(${margin.l},${margin.t})`);
-      const x = d3.scaleLinear().domain([0, d3.max(order, val) * 1.06]).nice().range([0, iw]);
+      const x = d3.scaleLinear().domain([0, domMax(metric) * 1.06]).nice().range([0, iw]);
       const y = d3.scaleBand().domain(order.map(N)).range([0, ih]);
       const rd = Math.max(5, Math.round(px * 0.42));
 
@@ -807,9 +921,11 @@
       tr(rows.select(".rowbg"), animate).attr("y", d => y(N(d)));
       tr(rows.select(".hit"), animate).attr("y", d => y(N(d)));
       tr(rows.select(".name"), animate).attr("y", cy);
-      tr(rows.select(".stem"), animate).attr("x2", d => x(val(d))).attr("y1", cy).attr("y2", cy);
-      tr(rows.select(".dotc"), animate).attr("cx", d => x(val(d))).attr("cy", cy);
-      tr(rows.select(".value"), animate).attr("x", d => x(val(d)) + rd + 6).attr("y", cy);
+      rows.select(".stem").attr("display", d => Number.isFinite(val(d)) ? null : "none");
+      rows.select(".dotc").attr("display", d => Number.isFinite(val(d)) ? null : "none");
+      tr(rows.select(".stem"), animate).attr("x2", d => x(vv(d))).attr("y1", cy).attr("y2", cy);
+      tr(rows.select(".dotc"), animate).attr("cx", d => x(vv(d))).attr("cy", cy);
+      tr(rows.select(".value"), animate).attr("x", d => (Number.isFinite(val(d)) ? x(val(d)) + rd + 6 : 6)).attr("y", cy);
     }
 
     // =========================================================
@@ -817,7 +933,7 @@
     // =========================================================
     function renderPie() {
       const W = hostWidth("pie"), px = env.labelPx;
-      const top = [...data].sort((a, b) => C(b) - C(a));
+      const top = data.filter(d => Number.isFinite(C(d))).sort((a, b) => C(b) - C(a));
       const keep = top.slice(0, CONFIG.pieMax), rest = top.slice(CONFIG.pieMax);
       const items = keep.map(d => ({ name: N(d), count: C(d), members: null }));
       if (rest.length) items.push({ name: "Other", count: d3.sum(rest, C), members: rest.map(N) });
@@ -825,7 +941,8 @@
       const H = Math.round(Math.min(Math.max(W * 0.66, 280), 360));
       const lw = Math.ceil(d3.max(items, d => textW(d.name, px))) + 30;
       const R0 = Math.min(H / 2 - 12, (W - 2 * lw) / 2);
-      el("pieHint").textContent = `${T.countName}. The ${keep.length} largest ${T.entities} are shown; the other ${rest.length} are grouped as Other. Angles are read less accurately than positions.`;
+      el("h-pie").textContent = withP("Share of " + T.countName.toLowerCase());
+      el("pieHint").textContent = `${keep.length} largest ${T.entities}; the other ${rest.length} grouped as Other.`;
       const { svg } = prepSvg("pie", W, H, `${W}|${H}`, `Pie chart of the share of ${T.countName.toLowerCase()}`);
       const g = layer(svg, "plot", `translate(${W / 2},${H / 2})`);
 
@@ -884,28 +1001,29 @@
       const H = Math.round(Math.min(Math.max(W * 0.74, 300), 420));
       const narrow = W < 460;
       const margin = { t: 16, r: narrow ? 18 : 72, b: 56, l: narrow ? 54 : 62 }, iw = W - margin.l - margin.r, ih = H - margin.t - margin.b;
-      const cExt = d3.extent(data, C), logX = cExt[1] / cExt[0] > 10;
-      el("scatterHint").textContent = `Each dot is a ${T.entity}. ` +
-        (logX ? `The horizontal axis is logarithmic because ${T.countName.toLowerCase()} ranges from ${fmtC(cExt[0])} to ${fmtC(cExt[1])}. ` : "") +
-        `Dashed lines mark the medians. The vertical axis does not start at zero: position, not length, carries the value.`;
-      const { svg } = prepSvg("scatter", W, H, `${W}|${H}`, `Scatter plot of ${T.countName} against ${T.rateName}`);
+      const vis = data.filter(has);
+      const pool = key => data.flatMap(d => (d.months || []).map(m => m[key]));
+      const cExt = period === null ? d3.extent(data, AVG_C) : d3.extent(pool("count")), logX = cExt[1] / cExt[0] > 10;
+      el("h-scatter").textContent = withP("Jobs against unemployment");
+      el("scatterHint").textContent = `One dot per ${T.entity}` + (logX ? ", logarithmic x axis" : "") + ". Dashed lines are medians.";
+      const { svg, animate } = prepSvg("scatter", W, H, `${W}|${H}`, `Scatter plot of ${T.countName} against ${T.rateName}`);
       const g = layer(svg, "plot", `translate(${margin.l},${margin.t})`);
       const x = (logX ? d3.scaleLog().domain([cExt[0] * 0.8, cExt[1] * 1.25]) : d3.scaleLinear().domain([0, cExt[1] * 1.08]).nice()).range([0, iw]);
-      const rExt = d3.extent(data, R), pad = (rExt[1] - rExt[0]) * 0.08;
+      const rExt = period === null ? d3.extent(data, AVG_R) : d3.extent(pool("rate")), pad = (rExt[1] - rExt[0]) * 0.08;
       const y = d3.scaleLinear().domain([Math.max(0, rExt[0] - pad), rExt[1] + pad]).nice().range([ih, 0]);
 
-      layer(g, "grid gy").call(d3.axisLeft(y).ticks(ticksFor(ih)).tickSize(-iw).tickFormat(""));
+      tr(layer(g, "grid gy"), animate).call(d3.axisLeft(y).ticks(ticksFor(ih)).tickSize(-iw).tickFormat(""));
       let xAxis = d3.axisBottom(x).tickSizeOuter(0).tickFormat(fmtCountNum);
       if (logX) { const want = iw < 380 ? [0.5, 1, 5, 10, 50] : [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100]; xAxis = xAxis.tickValues(want.filter(v => v >= x.domain()[0] && v <= x.domain()[1])); }
       else xAxis = xAxis.ticks(ticksFor(iw));
-      layer(g, "axis x", `translate(0,${ih})`).call(xAxis);
-      layer(g, "axis y").call(d3.axisLeft(y).ticks(ticksFor(ih)));
+      tr(layer(g, "axis x", `translate(0,${ih})`), animate).call(xAxis);
+      tr(layer(g, "axis y"), animate).call(d3.axisLeft(y).ticks(ticksFor(ih)));
       layer(g, "xtitle").selectAll("text").data([METRIC.count.axis]).join("text").attr("class", "axis-title")
         .attr("x", iw / 2).attr("y", ih + 46).attr("text-anchor", "middle").text(d => d);
       layer(g, "ytitle").selectAll("text").data([METRIC.rate.axis]).join("text").attr("class", "axis-title")
         .attr("transform", "rotate(-90)").attr("x", -ih / 2).attr("y", -margin.l + 16).attr("text-anchor", "middle").text(d => d);
 
-      const mx = d3.median(data, C), my = d3.median(data, R);
+      const mx = d3.median(vis, C), my = d3.median(vis, R);
       const mg = layer(g, "medians");
       mg.selectAll("line").data([["v", mx], ["h", my]]).join("line").attr("class", "ref-line")
         .attr("x1", d => d[0] === "v" ? x(d[1]) : 0).attr("x2", d => d[0] === "v" ? x(d[1]) : iw)
@@ -921,55 +1039,224 @@
         });
 
       const rp = Math.max(6, Math.round(px * 0.5));
-      const pts = layer(g, "points").selectAll("circle").data(data, N).join("circle").attr("class", "mark")
-        .attr("r", rp).attr("cx", d => x(C(d))).attr("cy", d => y(R(d))).attr("fill", d => color(N(d)));
-      interactive(pts);
+      const pts = layer(g, "points").selectAll("circle").data(data, N).join(e => interactive(e.append("circle").attr("class", "mark")
+        .attr("cx", d => has(d) ? x(C(d)) : 0).attr("cy", d => has(d) ? y(R(d)) : 0)))
+        .attr("r", rp).attr("fill", d => color(N(d))).attr("display", d => has(d) ? null : "none");
+      tr(pts, animate).attr("cx", d => has(d) ? x(C(d)) : 0).attr("cy", d => has(d) ? y(R(d)) : 0);
 
       // Labels only for the selected point and the extremes
       const extremes = new Set([
-        d3.greatest(data, C), d3.least(data, C), d3.greatest(data, R), d3.least(data, R)].map(N));
-      layer(g, "plabels").selectAll("text").data(data, N).join("text")
-        .attr("class", d => "plabel" + (extremes.has(N(d)) ? " extreme" : ""))
-        .attr("data-name", N)
-        .attr("x", d => x(C(d)) > iw - 110 ? x(C(d)) - rp - 5 : x(C(d)) + rp + 5)
-        .attr("text-anchor", d => x(C(d)) > iw - 110 ? "end" : "start")
-        .attr("y", d => y(R(d)) - rp - 3).text(N);
+        d3.greatest(vis, C), d3.least(vis, C), d3.greatest(vis, R), d3.least(vis, R)].filter(Boolean).map(N));
+      const pl = layer(g, "plabels").selectAll("text").data(data, N).join("text")
+        .attr("class", d => "plabel" + (extremes.has(N(d)) && has(d) ? " extreme" : ""))
+        .attr("data-name", N).text(N)
+        .attr("text-anchor", d => has(d) && x(C(d)) > iw - 110 ? "end" : "start");
+      tr(pl, animate).attr("x", d => !has(d) ? 0 : x(C(d)) > iw - 110 ? x(C(d)) - rp - 5 : x(C(d)) + rp + 5)
+        .attr("y", d => has(d) ? y(R(d)) - rp - 3 : 0);
     }
 
     // =========================================================
-    // 13. TIMELINE (extra view): monthly rate, lockdown shaded
+    // 13a. HEAT MAP (ordered small multiples): state x month, rows seriated by similarity
     // =========================================================
-    function renderTimeline() {
+    // Static view for analysis; the animation above is for presenting (Robertson et al., InfoVis 2008).
+    let heatOrder = null;
+    function seriate() {                                      // greedy nearest-neighbour ordering of the monthly profiles
+      const prof = d => {
+        const v = d3.range(10).map(i => d.byMonth[i] ? d.byMonth[i].rate : NaN), m = d3.mean(v.filter(Number.isFinite));
+        return v.map(x => Number.isFinite(x) ? x : m);        // a missing month takes the state's own mean
+      };
+      const P = new Map(data.map(d => [N(d), prof(d)]));
+      const dist = (a, b) => Math.hypot(...P.get(N(a)).map((x, i) => x - P.get(N(b))[i]));
+      const left = [...data];
+      let cur = d3.greatest(left, d => d3.max(P.get(N(d))));  // start from the state with the highest peak
+      const out = [cur]; left.splice(left.indexOf(cur), 1);
+      while (left.length) { const nx = d3.least(left, d => dist(cur, d)); out.push(nx); left.splice(left.indexOf(nx), 1); cur = nx; }
+      return out;
+    }
+    function renderHeat() {
       if (!CONFIG.hasSeries) return;
-      const W = hostWidth("timeline"), H = Math.round(Math.min(Math.max(W * 0.6, 230), 320));
-      const margin = { t: 16, r: 14, b: 34, l: 52 }, iw = W - margin.l - margin.r, ih = H - margin.t - margin.b;
-      const all = data.flatMap(d => d.months);
-      const x = d3.scaleTime().domain([new Date(2020, 0, 20), new Date(2020, 9, 31)]).range([0, iw]);
-      const y = d3.scaleLinear().domain([0, d3.max(all, d => d.rate)]).nice().range([ih, 0]);
-      const { svg } = prepSvg("timeline", W, H, `${W}|${H}`, "Monthly unemployment rate of every state, January to October 2020");
-      const g = layer(svg, "plot", `translate(${margin.l},${margin.t})`);
+      heatOrder = heatOrder || seriate();
+      const px = env.labelPx, W = hostWidth("heat"), n = data.length;
+      const rowH = Math.max(env.target, Math.round(px * 1.55));
+      const labelW = Math.ceil(d3.max(data, d => textW(N(d), px))) + 14, top = 56, legendH = 54;
+      const colW = (W - labelW - 6) / 10, H = top + n * rowH + legendH;
+      const { svg } = prepSvg("heat", W, H, `${W}|${H}`, "Heat map of the monthly unemployment rate of every state");
+      const g = layer(svg, "plot");
 
-      layer(g, "grid").call(d3.axisLeft(y).ticks(ticksFor(ih)).tickSize(-iw).tickFormat(""));
-      const a = x(new Date(2020, 2, 25)), b = x(new Date(2020, 4, 31));
-      const band = layer(g, "bandg");
-      band.selectAll("rect").data([0]).join("rect").attr("class", "band").attr("x", a).attr("width", b - a).attr("y", 0).attr("height", ih);
-      band.selectAll("text").data([0]).join("text").attr("class", "band-text").attr("x", b + 5).attr("y", 14).text("Lockdown");
-      const fmtMonth = d3.timeFormat("%b");
-      layer(g, "axis x", `translate(0,${ih})`).call(d3.axisBottom(x).ticks(d3.timeMonth.every(iw < 380 ? 2 : 1)).tickFormat(fmtMonth).tickSizeOuter(0));
-      layer(g, "axis y").call(d3.axisLeft(y).ticks(ticksFor(ih)).tickFormat(v => v + "%"));
+      // lockdown bracket over April and May, column headers that set the month
+      const x0 = labelW + 3 * colW, x1 = labelW + 5 * colW;
+      const lk = layer(g, "lock");
+      lk.selectAll("line").data([0]).join("line").attr("class", "ref-line").attr("x1", x0 + 2).attr("x2", x1 - 2).attr("y1", 20).attr("y2", 20).style("stroke-dasharray", "none");
+      lk.selectAll("text").data([0]).join("text").attr("class", "band-text").attr("x", (x0 + x1) / 2).attr("y", 14).attr("text-anchor", "middle").text("Lockdown");
+      layer(g, "heads").selectAll("text").data(d3.range(10)).join("text").attr("class", "colhead")
+        .attr("x", i => labelW + i * colW + colW / 2).attr("y", top - 8).attr("text-anchor", "middle").text(i => MONTH_ABBR[i]);
+      layer(g, "colhits").selectAll("rect").data(d3.range(10)).join("rect").attr("class", "colhit").attr("data-col", i => i)
+        .attr("tabindex", 0).attr("role", "button").attr("aria-label", i => `Show ${MONTH_FULL[i]} on the map`)
+        .attr("x", i => labelW + i * colW).attr("y", 24).attr("width", colW).attr("height", top - 24);
 
-      const line = d3.line().x(m => x(m.date)).y(m => y(m.rate));
-      const lines = layer(g, "lines").selectAll("path.tl").data(data, N).join("path")
-        .attr("class", "tl").attr("data-name", N).attr("d", d => line(d.months)).attr("style", d => `--c:${color(N(d))}`);
-      layer(g, "tlhits").selectAll("path").data(data, N).join("path").attr("class", "tl-hit")
-        .attr("data-name", N).attr("aria-hidden", "true")
-        .attr("d", d => line(d.months));
-      layer(g, "tllabels").selectAll("text").data(data, N).join("text")
-        .attr("class", "tl-label halo-text").attr("data-name", N)
-        .attr("x", d => { const l = d.months[d.months.length - 1]; return Math.min(x(l.date) + 6, iw - 4); })
-        .attr("y", d => y(d.months[d.months.length - 1].rate) - 6)
-        .attr("text-anchor", d => x(d.months[d.months.length - 1].date) + 6 + textW(N(d), env.labelPx, 700) > iw ? "end" : "start")
-        .text(N);
+      const rows = layer(g, "rows").selectAll("g.hrow").data(heatOrder, N).join(e => {
+        const r = e.append("g").attr("class", "hrow");
+        r.append("rect").attr("class", "rowbg").attr("data-name", N);
+        r.append("text").attr("class", "lbl name").attr("data-name", N).attr("text-anchor", "end").attr("dy", "0.35em");
+        r.append("g").attr("class", "cells");
+        r.append("rect").attr("class", "rowline").attr("data-name", N);
+        interactive(r.append("rect").attr("class", "hit"));
+        return r;
+      });
+      rows.attr("transform", (d, i) => `translate(0,${top + i * rowH})`);
+      rows.select(".rowbg").attr("width", W).attr("height", rowH);
+      rows.select(".rowline").attr("x", 0.5).attr("y", 0.5).attr("width", W - 1).attr("height", rowH - 1);
+      rows.select(".hit").attr("width", labelW).attr("height", rowH);
+      rows.select(".name").attr("x", labelW - 8).attr("y", rowH / 2).text(d => N(d));
+      const cellData = d => d3.range(10).map(i => ({ d, i, m: d.byMonth[i] }));
+      rows.select(".cells").selectAll("rect.cell").data(cellData, c => c.i).join("rect")
+        .attr("class", c => "cell" + (c.m ? "" : " nodata")).attr("data-name", c => N(c.d)).attr("data-month", c => c.i)
+        .attr("x", c => labelW + c.i * colW + 0.5).attr("y", 0.5).attr("width", colW - 1).attr("height", rowH - 1)
+        .attr("fill", c => c.m ? seqHeat(c.m.rate) : null);
+      const fs = Math.max(11, px - 2), showVals = colW >= fs * 3.1;
+      rows.select(".cells").selectAll("text.cval").data(showVals ? cellData : (() => []), c => c.i).join("text")
+        .attr("class", "cval").attr("x", c => labelW + c.i * colW + colW / 2).attr("y", rowH / 2).attr("dy", "0.35em")
+        .style("font-size", fs + "px")
+        .attr("fill", c => c.m ? (d3.hcl(seqHeat(c.m.rate)).l > 62 ? "#1a2145" : "#ffffff") : null)
+        .text(c => c.m ? (c.m.rate >= 10 ? Math.round(c.m.rate) : c.m.rate.toFixed(1)) : "–");
+
+      layer(g, "cursor").selectAll("rect").data(period === null ? [] : [period]).join("rect").attr("class", "cursor")
+        .attr("x", i => labelW + i * colW).attr("y", top - 2).attr("width", colW).attr("height", n * rowH + 4);
+
+      // colour key (square-root scale, same as the cells)
+      const kw = Math.min(260, W - labelW - 10), kg = layer(g, "key", `translate(${labelW},${top + n * rowH + 12})`);
+      const gid = "hg" + W, defs = svg.selectAll("defs").data([0]).join("defs");
+      const grad = defs.selectAll("linearGradient").data([0]).join("linearGradient").attr("id", gid);
+      grad.selectAll("stop").data(d3.range(0, 1.001, 0.1)).join("stop").attr("offset", t => t).attr("stop-color", t => seqHeat(monthMaxRate * t * t));
+      kg.selectAll("rect").data([0]).join("rect").attr("width", kw).attr("height", 12).attr("rx", 2).attr("fill", `url(#${gid})`);
+      const ks = d3.scalePow().exponent(0.5).domain([0, monthMaxRate]).range([0, kw]);
+      kg.selectAll("g.kaxis").data([0]).join("g").attr("class", "axis kaxis").attr("transform", "translate(0,12)")
+        .call(d3.axisBottom(ks).tickValues([0, 10, 25, 50, 75].filter(v => v <= monthMaxRate)).tickFormat(v => v + "%").tickSize(4));
+    }
+
+    // =========================================================
+    // 13b. DORLING CARTOGRAM: equal-area circles pushed apart; morphs from true geography
+    // =========================================================
+    // Cartograms remove the "big empty state, tiny crowded state" bias of area on a map
+    // (Dorling 1996; compared with proportional symbols for geo-temporal data by Pena-Araya et al., 2019).
+    const dorPos = new Map();
+    let dorMode = "cartogram";
+    function renderDorling() {
+      const px = env.labelPx, W = hostWidth("dorling"), H = Math.round(Math.min(Math.max(W * 0.86, 330), 540));
+      const { svg, animate } = prepSvg("dorling", W, H, `${W}|${H}`, `Cartogram: one circle per ${T.entity}, area proportional to ${T.countName.toLowerCase()}`);
+      const pad = 26;
+      const proj = d3.geoMercator().fitExtent([[pad, pad], [W - pad, H - pad]],
+        { type: "MultiPoint", coordinates: data.map(d => [d.longitude, d.latitude]) });
+      const rScale = d3.scaleSqrt().domain([0, maxCount]).range([0, Math.min(W, H) * 0.105]);
+      const rad = d => has(d) ? Math.max(env.rMin, rScale(C(d))) : env.rMin * 0.8;
+      const nodes = data.map(d => {
+        const [gx, gy] = proj([d.longitude, d.latitude]), prev = dorPos.get(N(d));
+        return { d, gx, gy, r: rad(d), x: prev ? prev.x : gx, y: prev ? prev.y : gy };
+      });
+      if (dorMode === "cartogram") {
+        d3.forceSimulation(nodes)
+          .force("x", d3.forceX(n => n.gx).strength(0.1)).force("y", d3.forceY(n => n.gy).strength(0.1))
+          .force("collide", d3.forceCollide(n => n.r + 1.5).iterations(3)).stop().tick(300);
+      } else nodes.forEach(n => { n.x = n.gx; n.y = n.gy; });
+      nodes.forEach(n => {
+        n.x = Math.min(W - n.r - 2, Math.max(n.r + 2, n.x)); n.y = Math.min(H - n.r - 2, Math.max(n.r + 2, n.y));
+        dorPos.set(N(n.d), { x: n.x, y: n.y });
+      });
+      const fillOf = d => !has(d) ? null : colorMode === "rate" ? seq(R(d)) : color(N(d));
+      const g = layer(svg, "plot");
+      const circ = layer(g, "circles").selectAll("circle").data(nodes, n => N(n.d)).join(e => e.append("circle")
+        .attr("class", "mark dc").attr("cx", n => n.x).attr("cy", n => n.y).attr("r", n => n.r)
+        .attr("data-name", n => N(n.d)).attr("role", "button"));
+      circ.attr("class", n => "mark dc" + (has(n.d) ? "" : " nodata")).attr("fill", n => fillOf(n.d))
+        .attr("aria-label", n => has(n.d) ? `${N(n.d)}: ${fmtC(C(n.d))}, ${fmtR(R(n.d))}` : `${N(n.d)}: no data`);
+      tr(circ, animate).attr("cx", n => n.x).attr("cy", n => n.y).attr("r", n => n.r);
+      const labels = layer(g, "dlabels").selectAll("text").data(nodes, n => N(n.d)).join("text").attr("data-name", n => N(n.d)).text(n => N(n.d));
+      const fits = n => has(n.d) && textW(N(n.d), px, 700) <= 2 * n.r - 6;
+      labels.attr("class", n => "dlabel " + (fits(n) ? "fit" : "out"))
+        .attr("fill", n => fits(n) ? (d3.hcl(fillOf(n.d)).l > 62 ? "#1a2145" : "#ffffff") : null)
+        .attr("text-anchor", "middle");
+      labels.attr("dy", n => fits(n) ? "0.35em" : "0em");
+      tr(labels, animate).attr("x", n => n.x).attr("y", n => fits(n) ? n.y : n.y - n.r - 5);
+    }
+
+    // =========================================================
+    // 13c. TIME CONTROL: month bars (median state rate), play, tour (martini glass narrative)
+    // =========================================================
+    const medianAt = i => d3.median(data, d => d.byMonth[i] ? d.byMonth[i].rate : undefined);
+    const reporting = i => data.filter(d => d.byMonth[i]);
+    function renderTimebar() {
+      if (!CONFIG.hasSeries) return;
+      const px = env.labelPx, W = hostWidth("monthBars"), H = 100, bh = 62;
+      const meds = d3.range(10).map(medianAt);
+      const { svg } = prepSvg("monthBars", W, H, `${W}`, "Median state unemployment rate for each month; select a month");
+      const x = d3.scaleBand().domain(d3.range(10)).range([0, W]).padding(0.18);
+      const y = d3.scaleLinear().domain([0, d3.max(meds)]).range([bh, 26]);
+      const g = layer(svg, "plot");
+      g.selectAll("rect.mbar").data(d3.range(10)).join("rect").attr("class", i => "mbar" + (i === period ? " is-current" : ""))
+        .attr("data-col", i => i).attr("tabindex", 0).attr("role", "button")
+        .attr("aria-label", i => `${MONTH_FULL[i]}: median ${fmtR(meds[i])}`)
+        .attr("x", i => x(i)).attr("width", x.bandwidth()).attr("y", i => y(meds[i])).attr("height", i => bh - y(meds[i]) + 1);
+      g.selectAll("text.mval").data(d3.range(10)).join("text").attr("class", "mval").attr("x", i => x(i) + x.bandwidth() / 2)
+        .attr("y", i => y(meds[i]) - 6).attr("text-anchor", "middle").text(i => d3.format(".0f")(meds[i]) + "%");
+      g.selectAll("text.mlab").data(d3.range(10)).join("text").attr("class", "mlab" + "").attr("x", i => x(i) + x.bandwidth() / 2)
+        .attr("y", bh + 20).attr("text-anchor", "middle").classed("is-current", i => i === period).text(i => MONTH_ABBR[i]);
+      el("timeReadout").textContent = period === null
+        ? "Showing the Jan to Oct average."
+        : `${MONTH_FULL[period]} 2020: median ${fmtR(meds[period])}, ${reporting(period).length} of ${data.length} states reported`;
+      el("avgBtn").classList.toggle("is-current", period === null);
+    }
+
+    let playTimer = null;
+    function stopPlay() { if (playTimer) clearInterval(playTimer); playTimer = null; const b = el("playBtn"); if (b) { b.textContent = "Play 2020"; b.setAttribute("aria-pressed", "false"); } }
+    function startPlay() {
+      stopPlay(); setPeriod(0);
+      el("playBtn").textContent = "Pause"; el("playBtn").setAttribute("aria-pressed", "true");
+      playTimer = setInterval(() => { if (period >= 9) { stopPlay(); return; } setPeriod(period + 1); }, env.reduced ? 1600 : 1300);
+    }
+
+    // Author-driven stem first, then the reader gets the whole interface (Segel and Heer, 2010).
+    const tour = { i: -1, steps: [] };
+    function buildTour() {
+      const over20 = i => reporting(i).filter(d => d.byMonth[i].rate > 20).length;
+      const top = i => d3.greatest(reporting(i), d => d.byMonth[i].rate);
+      const t = top(3), missingApr = data.filter(d => !d.byMonth[3]).map(N);
+      const feb = medianAt(1), oct = medianAt(9);
+      tour.steps = [
+        { period: 1, select: null, text: `February: before the lockdown. Median ${fmtR(feb)}; ${over20(1)} states above 20%.` },
+        { period: 3, select: null, text: `April: the national lockdown (from 25 March). Median ${fmtR(medianAt(3))}; ${over20(3)} states above 20%.` + (missingApr.length ? ` ${missingApr.join(" and ")}: no data.` : "") },
+        { period: 3, select: N(t), zoom: true, text: `${N(t)}: ${fmtR(t.byMonth[3].rate)} in April, from ${fmtR(t.byMonth[1] && t.byMonth[1].rate)} in February.` },
+        { period: 5, select: null, text: `June: restrictions lift from 1 June. Median ${fmtR(medianAt(5))}.` },
+        { period: 9, select: null, text: `October: median ${fmtR(oct)}, ${oct < feb ? "below" : "above"} February's ${fmtR(feb)}. The average hides the spike.` },
+        { period: null, select: null, free: true, text: `Your turn: click a state, a month or a heat-map cell.` }
+      ];
+    }
+    function showStep(i) {
+      tour.i = Math.max(0, Math.min(tour.steps.length - 1, i));
+      const st = tour.steps[tour.i];
+      stopPlay(); setPeriod(st.period);
+      selected = st.select; updateSelection();
+      if (st.select) zoomToUnitAdaptive(byName.get(st.select)); else fitAll();
+      el("tourBox").hidden = false;
+      el("tourText").textContent = st.text;
+      el("tourStep").textContent = st.free ? "Free exploration" : `Step ${tour.i + 1} of ${tour.steps.length - 1}`;
+      el("tourBack").disabled = tour.i === 0;
+      el("tourNext").textContent = tour.i === tour.steps.length - 2 ? "Finish" : "Next";
+      el("tourNext").hidden = !!st.free;
+    }
+    function closeTour() { tour.i = -1; el("tourBox").hidden = true; }
+
+    let colorChosen = false;                    // the reader picked a colour mode: stop choosing for them
+    function setColorMode(v) {
+      colorMode = v; el(v === "rate" ? "cm-rate" : "cm-name").checked = true;
+      refreshMarkers(); renderLegend(); renderDorling();
+    }
+    function setPeriod(p) {
+      period = p;
+      if (!colorChosen && CONFIG.hasSeries) colorMode = p === null ? "name" : "rate";   // a month is about change: colour by rate
+      el(colorMode === "rate" ? "cm-rate" : "cm-name").checked = true;
+      buildSeq();
+      renderTimebar(); renderLegend(); renderBars(); renderDots(); renderPie(); renderScatter(); renderDorling(); renderHeat();
+      updateSelection();
     }
 
     // =========================================================
@@ -1169,23 +1456,23 @@
         else await view.goTo({ target, zoom: clamp(view.zoom + 1) }, opts);              // otherwise zoom in by one level at most
       } catch (e) { /* interrupted by another navigation */ }
     }
-    el("fitBtn").addEventListener("click", async () => {
+    async function fitAll() {
       userNavigated = false;
       try { await view.goTo(dataExtentWM, { duration: 600, animate: !env.reduced, easing: "ease-in-out" }); } catch (e) { }
-    });
+    }
+    el("fitBtn").addEventListener("click", fitAll);
 
     // =========================================================
     // 17. STATUS LINE, TOOLBAR, THEME, RESIZE
     // =========================================================
     function updateStatus() {
       const items = [
-        ["Screen", `${env.w} × ${env.h} px at ${env.dpr}× density`],
+        ["Screen", `${env.w} × ${env.h} px, ${env.dpr}×`],
         ["Layout", env.tier],
         ["Pointer", env.touch ? "touch" : "mouse"],
         ["Theme", env.dark ? "dark" : "light"],
         ["Motion", env.reduced ? "reduced" : "full"],
-        ["Viewing distance", `${env.D} cm`],
-        ["Labels", `${env.labelPx} px (0.35°)`],
+                ["Labels", `${env.labelPx} px (0.35°)`],
         ["Marker diameter", `${Math.round(2 * env.rMin)} to ${Math.round(2 * env.rMax)} px`],
         ["Zoom", zFit === null ? "fitting" : `fit ${zFit.toFixed(1)}, limits ${view.constraints.minZoom} to ${view.constraints.maxZoom}`]
       ];
@@ -1204,7 +1491,7 @@
     }
 
     function renderAll() {
-      renderLegend(); renderBars(); renderDots(); renderPie(); renderScatter(); renderTimeline();
+      renderTimebar(); renderLegend(); renderBars(); renderDots(); renderPie(); renderScatter(); renderDorling(); renderHeat();
       updateSelection(); updateStatus();
     }
 
@@ -1230,14 +1517,21 @@
     el("metricSelect").value = metric;
     el("metricSelect").addEventListener("change", e => { metric = e.target.value; renderBars(); renderDots(); updateSelection(); });
     document.querySelectorAll("input[name=colorMode]").forEach(r => r.addEventListener("change", e => {
-      colorMode = e.target.value; refreshMarkers(); renderLegend();
+      colorChosen = true; setColorMode(e.target.value);
     }));
+    document.querySelectorAll("input[name=dorMode]").forEach(r => r.addEventListener("change", e => { dorMode = e.target.value; renderDorling(); updateSelection(); }));
+    el("playBtn").addEventListener("click", () => { if (playTimer) stopPlay(); else startPlay(); });
+    el("tourBtn").addEventListener("click", () => showStep(0));
+    el("tourNext").addEventListener("click", () => showStep(tour.i + 1));
+    el("tourBack").addEventListener("click", () => showStep(tour.i - 1));
+    el("tourClose").addEventListener("click", closeTour);
     el("themeSelect").addEventListener("change", e => { env.themePref = e.target.value; applyTheme(); renderAll(); });
 
     // =========================================================
     // 18. START
     // =========================================================
     if (!CONFIG.hasSeries) document.body.classList.add("no-series");
+    if (CONFIG.hasSeries) buildTour();
     applyTheme();
     renderAll();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderAll(); });
