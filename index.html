@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title>Who was out of work in India in 2020</title>
 
   <!-- ArcGIS Maps SDK theme (swapped to the dark theme when the page goes dark) -->
@@ -104,8 +104,10 @@
     .seg label:last-of-type { border-radius: 0 6px 6px 0; }
     .seg input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; position: relative; z-index: 1; }
     .seg input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .lens-check { align-self: flex-end; padding: 0 14px; border: 1px solid var(--rule); border-radius: 6px; background: var(--panel); }
+    .lens-check input { width: 20px; height: 20px; accent-color: var(--accent); }
     .lens-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px 18px; padding: 8px 14px 10px; border: 1px solid var(--rule); border-radius: 8px; }
-    .lens-box .check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 16px; cursor: pointer; }
+    .lens-check, .lens-box .check { display: flex; align-items: center; gap: 8px; min-height: 40px; font-size: 16px; cursor: pointer; }
     .lens-box input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent); }
     .range { display: grid; gap: 2px; font-size: 14px; color: var(--ink-2); }
     .range input { width: 100px; accent-color: var(--accent); }
@@ -202,7 +204,7 @@
     .slice.other { cursor: default; }
     .pie-leader { fill: none; stroke: var(--ink-2); stroke-width: 1; }
 
-    /* ---------- time control, tour ---------- */
+    /* ---------- time control ---------- */
     .timebar { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px 22px; align-items: center;
       margin: 0 clamp(12px, 2vw, 24px) 14px; background: var(--panel); border-radius: 10px; padding: 14px 18px; }
     .no-series .timebar { display: none; }
@@ -217,11 +219,6 @@
     .mval { font: 400 13px var(--sans); fill: var(--ink-2); pointer-events: none; }
     .mlab { font: 400 var(--label-px) var(--sans); fill: var(--ink-2); pointer-events: none; }
     .mlab.is-current { fill: var(--ink); font-weight: 700; }
-    .tour { grid-column: 1 / -1; display: grid; gap: 8px; padding: 12px 14px; border-radius: 8px; border-left: 5px solid var(--accent); background: var(--ground); }
-    .tour[hidden] { display: none; }
-    .tour p { margin: 0; font-size: 17px; max-width: 90ch; }
-    .tour-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
-    .tour-nav span { margin-right: auto; font-size: 14px; color: var(--ink-2); font-weight: 700; }
     .btn:disabled { opacity: 0.45; cursor: default; }
 
     /* heat map, cartogram */
@@ -278,7 +275,7 @@
 
   <header class="masthead">
     <h1>Who was out of work in India in 2020</h1>
-    <p class="deck">27 Indian states, January to October 2020. Press play, take the tour, or click anything.</p>
+    <p class="deck">27 Indian states, January to October 2020. Press play or click anything.</p>
   </header>
 
   <section class="toolbar" aria-label="Controls">
@@ -298,24 +295,8 @@
       </div>
     </fieldset>
 
-    <div class="lens-box" role="group" aria-label="Fisheye lens">
-      <label class="check"><input type="checkbox" id="lensOn" checked> Fisheye lens <kbd>F</kbd></label>
-      <label class="range">Distortion <output id="lensDOut">3</output>
-        <input type="range" id="lensD" min="0" max="6" step="0.5" value="3"></label>
-      <label class="range">Width <output id="lensWOut">300</output>
-        <input type="range" id="lensW" min="150" max="500" step="10" value="300"></label>
-      <label class="range">Height <output id="lensHOut">200</output>
-        <input type="range" id="lensH" min="100" max="400" step="10" value="200"></label>
-    </div>
+    <label class="check lens-check"><input type="checkbox" id="lensOn" checked> Fisheye lens <kbd>F</kbd></label>
 
-    <div class="ctl">
-      <label for="themeSelect">Theme</label>
-      <select id="themeSelect">
-        <option value="auto">Follow system</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </select>
-    </div>
   </section>
 
   <p class="status" id="status" aria-label="Measured screen properties"></p>
@@ -324,21 +305,11 @@
     <div class="tb-buttons">
       <button class="btn primary" id="playBtn" type="button" aria-pressed="false">Play 2020</button>
       <button class="btn" id="avgBtn" type="button" data-col="-1">Average</button>
-      <button class="btn" id="tourBtn" type="button">Guided tour</button>
     </div>
     <div>
       <p class="tb-title">Median state unemployment rate by month. Click a month.</p>
       <div class="chart" id="monthBars"></div>
       <p class="tb-readout" id="timeReadout" aria-live="polite"></p>
-    </div>
-    <div class="tour" id="tourBox" hidden>
-      <p id="tourText"></p>
-      <div class="tour-nav">
-        <span id="tourStep"></span>
-        <button class="btn" id="tourBack" type="button">Back</button>
-        <button class="btn primary" id="tourNext" type="button">Next</button>
-        <button class="btn" id="tourClose" type="button">Close</button>
-      </div>
     </div>
   </section>
 
@@ -347,7 +318,7 @@
       <div class="panel-head">
         <h2 id="h-map">Employed people and unemployment by state</h2>
         <span class="sel-msg" aria-live="polite"></span>
-        <p class="hint">Circle area is the quantity. Colour: state or rate. Hold <kbd>Shift</kbd> to freeze the lens.</p>
+        <p class="hint">Circle area is the quantity. Colour: state or rate. Move over the map to use the lens.</p>
       </div>
       <div class="map-wrap">
         <div id="viewDiv"></div>
@@ -434,12 +405,11 @@
 </tbody></table></div>
 
 <h3>Techniques added after reading the research</h3>
-<p>Sources: Robertson et al., Effectiveness of Animation in Trend Visualization (IEEE TVCG 2008); Pena-Araya et al., A Comparison of Visualizations for Identifying Correlation over Space and Time (2019); Guo et al., VIS-STAMP (IEEE TVCG 2006); Segel and Heer, Narrative Visualization (IEEE TVCG 2010).</p>
+<p>Sources: Robertson et al., Effectiveness of Animation in Trend Visualization (IEEE TVCG 2008); Pena-Araya et al., A Comparison of Visualizations for Identifying Correlation over Space and Time (2019); Guo et al., VIS-STAMP (IEEE TVCG 2006).</p>
 <ul>
 <li><b>Animation for presenting, small multiples for analysing.</b> In a controlled study, Robertson, Fernandez, Fisher, Lee and Stasko (IEEE InfoVis 2008) found animated trends slower to analyse than static displays, with small multiples the most accurate. So the play button is paired with a static heat map and a ranking that show all months at once.</li>
 <li><b>Cartogram next to the map.</b> Pena-Araya, Pietriga and Bezerianos (2019) compared Dorling cartograms and proportional symbols for correlations over space and time. The page offers both and lets the reader morph between true geography and the cartogram.</li>
 <li><b>Ordering by similarity.</b> Guo et al. (VIS-STAMP, IEEE TVCG 2006) order multivariate space-time displays so that similar items sit together. The heat-map rows use a greedy nearest-neighbour ordering of each state's monthly profile.</li>
-<li><b>Author-driven story, then free exploration.</b> Segel and Heer (IEEE InfoVis 2010) call this the martini-glass structure. The guided tour steps through February, April, the extreme state, June and October, then gives the whole interface back.</li>
 <li><b>Linked views and focus plus context.</b> One selection drives every view; the fisheye lens magnifies crowded markers without distorting the basemap.</li>
 </ul>
 
@@ -836,7 +806,7 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
       env.dpr = window.devicePixelRatio || 1;
       env.touch = mqTouch.matches;
       env.reduced = mqMotion.matches;
-      env.dark = env.themePref === "auto" ? mqDark.matches : env.themePref === "dark";
+      env.dark = false;                                   // light theme only
       env.tier = env.w < 700 ? "compact" : env.w < 1100 ? "medium" : "wide";
       env.D = env.touch ? 35 : 60;                                       // viewing distance in cm
       env.labelPx = Math.round(Math.max(12, degToPx(0.35, env.D)));      // label height >= 0.35 degrees
@@ -1332,7 +1302,7 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
         .attr("x1", d => d[0] === "v" ? x(d[1]) : 0).attr("x2", d => d[0] === "v" ? x(d[1]) : iw)
         .attr("y1", d => d[0] === "v" ? 0 : y(d[1])).attr("y2", d => d[0] === "v" ? ih : y(d[1]));
       mg.selectAll("text").data([["v", mx], ["h", my]]).join("text").attr("class", "ref-text")
-        .attr("x", d => d[0] === "v" ? x(d[1]) + 5 : narrow ? iw - 4 : iw + 6).attr("y", d => d[0] === "v" ? 12 : narrow ? y(d[1]) - 6 : y(d[1]))
+        .attr("x", d => d[0] === "v" ? x(d[1]) + 5 : narrow ? iw - 4 : iw + 6).attr("y", d => d[0] === "v" ? -5 : narrow ? y(d[1]) - 6 : y(d[1]))
         .attr("text-anchor", d => d[0] === "h" && narrow ? "end" : "start").attr("dy", d => d[0] === "v" || narrow ? 0 : "-0.1em")
         .html(null).each(function (d) {
           const t = d3.select(this);
@@ -1483,7 +1453,7 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
     }
 
     // =========================================================
-    // 13c. TIME CONTROL: month bars (median state rate), play, tour (martini glass narrative)
+    // 13c. TIME CONTROL: month bars (median state rate), play
     // =========================================================
     const medianAt = i => d3.median(data, d => d.byMonth[i] ? d.byMonth[i].rate : undefined);
     const reporting = i => data.filter(d => d.byMonth[i]);
@@ -1516,37 +1486,6 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
       el("playBtn").textContent = "Pause"; el("playBtn").setAttribute("aria-pressed", "true");
       playTimer = setInterval(() => { if (period >= 9) { stopPlay(); return; } setPeriod(period + 1); }, env.reduced ? 1600 : 1300);
     }
-
-    // Author-driven stem first, then the reader gets the whole interface (Segel and Heer, 2010).
-    const tour = { i: -1, steps: [] };
-    function buildTour() {
-      const over20 = i => reporting(i).filter(d => d.byMonth[i].rate > 20).length;
-      const top = i => d3.greatest(reporting(i), d => d.byMonth[i].rate);
-      const t = top(3), missingApr = data.filter(d => !d.byMonth[3]).map(N);
-      const feb = medianAt(1), oct = medianAt(9);
-      tour.steps = [
-        { period: 1, select: null, text: `February: before the lockdown. Median ${fmtR(feb)}; ${over20(1)} states above 20%.` },
-        { period: 3, select: null, text: `April: the national lockdown (from 25 March). Median ${fmtR(medianAt(3))}; ${over20(3)} states above 20%.` + (missingApr.length ? ` ${missingApr.join(" and ")}: no data.` : "") },
-        { period: 3, select: N(t), zoom: true, text: `${N(t)}: ${fmtR(t.byMonth[3].rate)} in April, from ${fmtR(t.byMonth[1] && t.byMonth[1].rate)} in February.` },
-        { period: 5, select: null, text: `June: restrictions lift from 1 June. Median ${fmtR(medianAt(5))}.` },
-        { period: 9, select: null, text: `October: median ${fmtR(oct)}, ${oct < feb ? "below" : "above"} February's ${fmtR(feb)}. The average hides the spike.` },
-        { period: null, select: null, free: true, text: `Your turn: click a state, a month or a heat-map cell.` }
-      ];
-    }
-    function showStep(i) {
-      tour.i = Math.max(0, Math.min(tour.steps.length - 1, i));
-      const st = tour.steps[tour.i];
-      stopPlay(); setPeriod(st.period);
-      selected = st.select; updateSelection();
-      if (st.select) zoomToUnitAdaptive(byName.get(st.select)); else fitAll();
-      el("tourBox").hidden = false;
-      el("tourText").textContent = st.text;
-      el("tourStep").textContent = st.free ? "Free exploration" : `Step ${tour.i + 1} of ${tour.steps.length - 1}`;
-      el("tourBack").disabled = tour.i === 0;
-      el("tourNext").textContent = tour.i === tour.steps.length - 2 ? "Finish" : "Next";
-      el("tourNext").hidden = !!st.free;
-    }
-    function closeTour() { tour.i = -1; el("tourBox").hidden = true; }
 
     let colorChosen = false;                    // the reader picked a colour mode: stop choosing for them
     function setColorMode(v) {
@@ -1607,7 +1546,7 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
     // =========================================================
     // 15. FISHEYE LENS (Task 6): rectangular, Cartesian, Sarkar and Brown (1992)
     // =========================================================
-    const lens = { cx: 0, cy: 0, w: 300, h: 200, d: 3, on: !mqTouch.matches, visible: false, frozen: false };
+    const lens = { cx: 0, cy: 0, w: 320, h: 220, d: 3, on: !mqTouch.matches, visible: false, frozen: false };
     el("lensOn").checked = lens.on;
 
     // maps t in [-1, 1] to [-1, 1], magnifying near 0 and leaving +/-1 fixed
@@ -1698,12 +1637,7 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
     }
 
     // Controls and keyboard
-    const lensCtl = () => { ["lensD", "lensW", "lensH"].forEach(id => { el(id).disabled = !lens.on; }); };
-    el("lensOn").addEventListener("change", e => { lens.on = e.target.checked; lensCtl(); scheduleOverlay(); });
-    el("lensD").addEventListener("input", e => { lens.d = +e.target.value; el("lensDOut").textContent = lens.d; scheduleOverlay(); });
-    el("lensW").addEventListener("input", e => { lens.w = +e.target.value; el("lensWOut").textContent = lens.w; scheduleOverlay(); });
-    el("lensH").addEventListener("input", e => { lens.h = +e.target.value; el("lensHOut").textContent = lens.h; scheduleOverlay(); });
-    lensCtl();
+    el("lensOn").addEventListener("change", e => { lens.on = e.target.checked; scheduleOverlay(); });
     window.addEventListener("keydown", e => {
       const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
       if ((e.key === "f" || e.key === "F") && !typing && !e.ctrlKey && !e.metaKey) {
@@ -1815,7 +1749,7 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
       if ((mapW && Math.abs(w - mapW) > 2) || (mapH && Math.abs(h - mapH) > 2)) refitSoon();
       mapW = w; mapH = h;
     }).observe(document.querySelector(".map-wrap"));
-    [mqDark, mqMotion, mqTouch].forEach(mq => mq.addEventListener("change", () => { applyTheme(); renderAll(); }));
+    [mqMotion, mqTouch].forEach(mq => mq.addEventListener("change", () => { applyTheme(); renderAll(); }));
 
     el("metricSelect").value = metric;
     el("metricSelect").addEventListener("change", e => { metric = e.target.value; renderBars(); renderDots(); updateSelection(); });
@@ -1824,17 +1758,11 @@ West Bengal,East,2020-10-31,9.98,33962549,87.855,22.9868`;
     }));
     document.querySelectorAll("input[name=dorMode]").forEach(r => r.addEventListener("change", e => { dorMode = e.target.value; renderDorling(); updateSelection(); }));
     el("playBtn").addEventListener("click", () => { if (playTimer) stopPlay(); else startPlay(); });
-    el("tourBtn").addEventListener("click", () => showStep(0));
-    el("tourNext").addEventListener("click", () => showStep(tour.i + 1));
-    el("tourBack").addEventListener("click", () => showStep(tour.i - 1));
-    el("tourClose").addEventListener("click", closeTour);
-    el("themeSelect").addEventListener("change", e => { env.themePref = e.target.value; applyTheme(); renderAll(); });
 
     // =========================================================
     // 18. START
     // =========================================================
     if (!CONFIG.hasSeries) document.body.classList.add("no-series");
-    if (CONFIG.hasSeries) buildTour();
     applyTheme();
     renderAll();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { renderAll(); });
